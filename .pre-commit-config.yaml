@@ -1,0 +1,61 @@
+# Pre-commit hooks for the events application.
+#
+# Install with:
+#   pip install pre-commit
+#   pre-commit install
+#
+# Run manually across all files:
+#   pre-commit run --all-files
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=1000"]
+      - id: detect-private-key
+      - id: debug-statements
+      - id: mixed-line-ending
+        args: ["--fix=lf"]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.5.0
+    hooks:
+      - id: ruff
+        args: [--fix, --exit-non-zero-on-fix]
+      - id: ruff-format
+
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.10.0
+    hooks:
+      - id: mypy
+        files: ^events_app/
+        additional_dependencies:
+          - PySide6>=6.6
+          - SQLAlchemy>=2.0
+          - openpyxl>=3.1
+          - pydantic>=2.5
+          - types-openpyxl
+
+  - repo: https://github.com/PyCQA/bandit
+    rev: 1.7.9
+    hooks:
+      - id: bandit
+        args: ["-c", "pyproject.toml", "-r", "events_app/"]
+        additional_dependencies: ["bandit[toml]"]
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.18.4
+    hooks:
+      - id: gitleaks
+
+ci:
+  autofix_commit_msg: "chore(pre-commit): autofix issues"
+  autoupdate_commit_msg: "chore(pre-commit): autoupdate hook versions"
+  autoupdate_schedule: monthly
